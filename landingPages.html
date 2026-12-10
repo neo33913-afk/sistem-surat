@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Surat Sekolah — Sistem Informasi Pengajuan & Persetujuan Surat Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#062A33',
+                            900: '#0B3944',
+                            800: '#124B57',
+                            700: '#1B5B66',
+                        },
+                        royal: {
+                            50: '#FFF9E8',
+                            100: '#FCEFC1',
+                            500: '#F4C542',
+                            600: '#E8B82E',
+                            700: '#C99718',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Subtle Dashboard Grid Background */
+        .bg-dashboard-grid {
+            background-color: #F7FAFA;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(11, 75, 87, 0.055) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(11, 57, 68, 0.045) 0px, transparent 50%),
+                linear-gradient(to right, rgba(11, 75, 87, 0.075) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(11, 75, 87, 0.075) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+
+        /* Scroll Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Perspective Mockup Tilt */
+        .mockup-container {
+            perspective: 1200px;
+        }
+        .mockup-card {
+            transform: rotateY(-4deg) rotateX(2deg);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .mockup-container:hover .mockup-card {
+            transform: rotateY(0deg) rotateX(0deg);
+        }
+        @media (max-width: 1024px) {
+            .mockup-card {
+                transform: none;
+            }
+        }
+
+        /* Toast Notification Transition */
+        .toast-enter {
+            transform: translateY(100%) scale(0.95);
+            opacity: 0;
+        }
+        .toast-active {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        /* Palet E-Surat: teal gelap, putih bersih, dan aksen kuning hangat */
+        body {
+            background-color: #F7FAFA;
+        }
+        ::selection {
+            background: #E8B82E;
+            color: #0B3944;
+        }
+    </style>
+</head>
+<body class="bg-dashboard-grid text-slate-800 antialiased selection:bg-royal-600 selection:text-white overflow-x-hidden">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-lg shadow-navy-900/20 group-hover:bg-royal-600 transition-colors">
+                        <img src="assets/img/LOGO.jpg" alt="" srcset="">
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg sm:text-xl text-navy-900 tracking-tight block leading-none">E-Surat<span class="text-royal-600">.</span></span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wide">SMK PGRI 2 PONOROGO</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                    <a href="#fitur" class="hover:text-royal-600 transition-colors">Fitur Utama</a>
+                    <a href="#alur" class="hover:text-royal-600 transition-colors">Alur Sistem</a>
+                    <a href="#peran" class="hover:text-royal-600 transition-colors">4 Peran Pengguna</a>
+                    <a href="#akun-demo" class="hover:text-royal-600 transition-colors">Akun Demo</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button onclick="openModal('formModal')" class="px-4 py-2.5 text-sm font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all">
+                        <i class="fa-solid fa-paper-plane mr-1.5 text-royal-600"></i> Simulasi Ajukan
+                    </button>
+                    <a href="login.php" class="px-5 py-2.5 text-sm font-semibold text-white bg-navy-900 hover:bg-royal-600 rounded-xl shadow-md shadow-navy-900/15 transition-all flex items-center gap-2">
+                        <span>Masuk Aplikasi</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Buka Menu">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-2 shadow-xl">
+            <a href="#fitur" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Fitur Utama</a>
+            <a href="#alur" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Alur Sistem (11 Langkah)</a>
+            <a href="#peran" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">4 Peran Pengguna</a>
+            <a href="#akun-demo" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Akun Demo</a>
+            <div class="pt-2 flex flex-col gap-2">
+                <button onclick="openModal('formModal')" class="w-full py-2.5 text-sm font-semibold text-navy-900 bg-slate-100 rounded-xl">Simulasi Form Pengajuan</button>
+                <button onclick="openModal('pdfModal')" class="w-full py-2.5 text-sm font-semibold text-white bg-royal-600 rounded-xl">Lihat Contoh Surat PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION + INTERACTIVE DASHBOARD MOCKUP ==================== -->
+    <section class="pt-28 pb-16 sm:pt-36 sm:pb-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left Column: Copywriting -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-royal-50 border border-royal-100 text-royal-700 text-xs font-semibold shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-royal-600 animate-ping"></span>
+                        <span>Sistem Informasi Persuratan Sekolah Terpadu</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.25rem] text-navy-900 leading-[1.15] tracking-tight">
+                        Pengajuan & Validasi Surat Sekolah <span class="text-transparent bg-clip-text bg-gradient-to-r from-royal-600 to-indigo-600">Lebih Cepat & Tanpa Kertas.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        Platform digital terintegrasi untuk siswa, Tata Usaha (TU), dan Kepala Sekolah. Mulai dari pengisian formulir, pemeriksaan berkas, persetujuan pejabat, hingga pembuatan nomor surat dan dokumen PDF otomatis.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <a href="#akun-demo" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-semibold text-sm shadow-lg shadow-royal-600/25 transition-all flex items-center justify-center gap-2.5 group">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>Coba Akun Demo</span>
+                            <i class="fa-solid fa-chevron-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <button onclick="openModal('pdfModal')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-200 font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-file-pdf text-rose-500 text-base"></i>
+                            <span>Pratinjau Output PDF</span>
+                        </button>
+                    </div>
+
+                    <!-- Mini Trust Metrics -->
+                    <div class="pt-4 grid grid-cols-3 gap-4 border-t border-slate-200/80 max-w-md mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-navy-900">100%</p>
+                            <p class="text-xs text-slate-500">Nomor Otomatis</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-navy-900">4 Peran</p>
+                            <p class="text-xs text-slate-500">Hak Akses Terpisah</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-navy-900">Real-Time</p>
+                            <p class="text-xs text-slate-500">Lacak Status Surat</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Dashboard UI Mockup -->
+                <div class="lg:col-span-6 mockup-container relative">
+                    <!-- Floating Badge Top Right -->
+                    <div class="hidden sm:flex items-center gap-3 bg-white p-3.5 rounded-2xl shadow-xl border border-slate-100 absolute -top-6 -right-4 z-20 animate-float">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-navy-900">Surat Disetujui Kepsek</p>
+                            <p class="text-[11px] text-slate-500">No: 421.3/108/TU/2026 • Siap Unduh</p>
+                        </div>
+                    </div>
+
+                    <!-- Floating Badge Bottom Left -->
+                    <div class="hidden sm:flex items-center gap-3 bg-navy-900 text-white p-3.5 rounded-2xl shadow-xl border border-navy-700 absolute -bottom-6 -left-4 z-20 animate-float-delayed">
+                        <div class="w-9 h-9 rounded-lg bg-royal-600 flex items-center justify-center">
+                            <i class="fa-solid fa-bolt text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold">Generate PDF Instan</p>
+                            <p class="text-[11px] text-slate-400">Format resmi & tanda tangan digital</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Window Card -->
+                    <div class="mockup-card bg-white rounded-2xl shadow-2xl shadow-navy-900/15 border border-slate-200/90 overflow-hidden">
+                        <!-- Browser Top Bar -->
+                        <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <div class="bg-white px-3 py-1 rounded-md text-[11px] text-slate-500 font-medium border border-slate-200/80 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock text-emerald-500 text-[10px]"></i>
+                                <span>esurat.sekolah.sch.id/dashboard</span>
+                            </div>
+                            <span class="text-[11px] font-semibold text-royal-600">Live Preview</span>
+                        </div>
+
+                        <!-- Dashboard Layout (Dark Sidebar + Clean Content) -->
+                        <div class="grid grid-cols-12 min-h-[370px]">
+                            <!-- Dark Navy Sidebar -->
+                            <div class="col-span-4 sm:col-span-3 bg-navy-900 text-slate-300 p-3.5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center gap-2 pb-4 mb-4 border-b border-navy-800">
+                                        <div class="w-7 h-7 rounded-lg bg-royal-600 text-white flex items-center justify-center text-xs font-bold">ES</div>
+                                        <span class="font-display font-bold text-white text-xs tracking-wide">E-SURAT</span>
+                                    </div>
+                                    <ul class="space-y-1.5 text-[11px] font-medium">
+                                        <li class="bg-royal-600 text-white px-2.5 py-2 rounded-lg flex items-center gap-2">
+                                            <i class="fa-solid fa-chart-pie w-3.5"></i>
+                                            <span>Dashboard</span>
+                                        </li>
+                                        <li onclick="openModal('formModal')" class="hover:bg-navy-800 px-2.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-colors">
+                                            <i class="fa-solid fa-file-circle-plus w-3.5 text-slate-400"></i>
+                                            <span>Ajukan Surat</span>
+                                        </li>
+                                        <li class="hover:bg-navy-800 px-2.5 py-2 rounded-lg flex items-center gap-2">
+                                            <i class="fa-solid fa-list-check w-3.5 text-slate-400"></i>
+                                            <span>Verifikasi TU</span>
+                                        </li>
+                                        <li class="hover:bg-navy-800 px-2.5 py-2 rounded-lg flex items-center gap-2">
+                                            <i class="fa-solid fa-stamp w-3.5 text-slate-400"></i>
+                                            <span>ACC Kepsek</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-navy-800/80 p-2.5 rounded-xl border border-navy-700/70">
+                                    <p class="text-[10px] text-slate-400">Login sebagai:</p>
+                                    <p class="text-[11px] font-semibold text-white truncate">Siswa • NIS 1001</p>
+                                </div>
+                            </div>
+
+                            <!-- Main Dashboard Workspace -->
+                            <div class="col-span-8 sm:col-span-9 bg-slate-50 p-4 sm:p-5 space-y-4">
+                                <!-- Top Header inside Dashboard -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-display font-bold text-sm text-navy-900">Ringkasan Pengajuan Surat</h3>
+                                        <p class="text-[11px] text-slate-500">Tahun Ajaran 2026/2027</p>
+                                    </div>
+                                    <button onclick="openModal('formModal')" class="px-2.5 py-1.5 bg-royal-600 hover:bg-royal-700 text-white text-[11px] font-semibold rounded-lg shadow-sm transition-colors">
+                                        + Buat Baru
+                                    </button>
+                                </div>
+
+                                <!-- Stat Cards -->
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm">
+                                        <span class="text-[10px] font-medium text-slate-500 block">Menunggu TU</span>
+                                        <span class="font-display font-bold text-base text-amber-600">2</span>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm">
+                                        <span class="text-[10px] font-medium text-slate-500 block">Proses Kepsek</span>
+                                        <span class="font-display font-bold text-base text-royal-600">1</span>
+                                    </div>
+                                    <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm">
+                                        <span class="text-[10px] font-medium text-slate-500 block">Selesai (PDF)</span>
+                                        <span class="font-display font-bold text-base text-emerald-600">5</span>
+                                    </div>
+                                </div>
+
+                                <!-- Interactive Status Table -->
+                                <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                                    <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                                        <span class="text-[11px] font-bold text-navy-900">Riwayat Pengajuan Terbaru</span>
+                                        <span class="text-[10px] text-royal-600 font-medium">Klik PDF untuk pratinjau</span>
+                                    </div>
+                                    <div class="divide-y divide-slate-100 text-[11px]">
+                                        <!-- Row 1 -->
+                                        <div class="p-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                                            <div>
+                                                <p class="font-semibold text-navy-900">Surat Keterangan Aktif Sekolah</p>
+                                                <p class="text-[10px] text-slate-500">No: 421.3/108/TU/2026</p>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px] border border-emerald-200">Disetujui</span>
+                                                <button onclick="openModal('pdfModal')" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-[10px] transition-colors" title="Lihat PDF">
+                                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- Row 2 -->
+                                        <div class="p-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                                            <div>
+                                                <p class="font-semibold text-navy-900">Surat Rekomendasi Lomba OSN</p>
+                                                <p class="text-[10px] text-slate-500">Diajukan hari ini, 09:15 WIB</p>
+                                            </div>
+                                            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-royal-700 font-semibold text-[10px] border border-blue-200">Proses Kepsek</span>
+                                        </div>
+                                        <!-- Row 3 -->
+                                        <div class="p-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                                            <div>
+                                                <p class="font-semibold text-navy-900">Surat Izin Dispensasi Kegiatan</p>
+                                                <p class="text-[10px] text-slate-500">Berkas lampiran sedang dicek</p>
+                                            </div>
+                                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold text-[10px] border border-amber-200">Verifikasi TU</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FITUR UTAMA SECTION ==================== -->
+    <section id="fitur" class="py-20 bg-white border-y border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-xs font-bold uppercase tracking-wider text-royal-600 bg-royal-50 px-3 py-1 rounded-full">Keunggulan Sistem</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-navy-900 mt-3">Dirancang untuk Efisiensi Administrasi Sekolah</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-3">Menggantikan proses pencatatan buku agenda manual dengan sistem digital yang terstruktur, transparan, dan mudah diaudit.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Autentikasi Multi-Peran</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Pemisahan dashboard dan hak akses khusus untuk <strong>Siswa</strong>, <strong>Tata Usaha (TU)</strong>, <strong>Kepala Sekolah</strong>, dan <strong>Admin</strong> sistem.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Pengajuan & Unggah Syarat</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Siswa dapat memilih kategori surat, mengisi data keperluan secara mandiri, serta mengunggah berkas persyaratan langsung dari perangkat.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Validasi & Revisi Berkas TU</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Staf TU memeriksa kelengkapan data. Jika berkas kurang lengkap, pengajuan dapat dikembalikan dengan catatan revisi kepada siswa.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-signature"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Persetujuan Pejabat Digital</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Kepala Sekolah meninjau pengajuan yang sudah lolos verifikasi TU dan memberikan keputusan persetujuan (ACC) atau penolakan.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-hashtag"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Penomoran Surat Otomatis</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Sistem secara otomatis membangkitkan format nomor surat resmi tanpa risiko nomor ganda saat pengajuan disetujui pejabat.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="reveal p-6 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/80 hover:border-royal-200 hover:shadow-xl hover:shadow-royal-600/5 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-navy-900 group-hover:bg-royal-600 text-white flex items-center justify-center text-lg mb-5 transition-colors">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Generate & Unduh PDF</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Dokumen surat resmi siap cetak langsung di-generate dalam format PDF dan dapat diunduh kapan saja oleh siswa dari dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ALUR SISTEM INTERAKTIF (11 LANGKAH) ==================== -->
+    <section id="alur" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6 reveal">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-royal-600 bg-royal-50 px-3 py-1 rounded-full border border-royal-100">Simulasi Alur Kerja</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-4xl text-navy-900 mt-3">11 Tahapan Proses Pengajuan Surat</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">Klik tombol simulasi di samping atau pilih tahapan di bawah untuk melihat bagaimana data berpindah dari siswa hingga menjadi dokumen PDF.</p>
+                </div>
+
+                <!-- Interactive Stepper Controls -->
+                <div class="flex items-center gap-2.5">
+                    <button id="prevStepBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-sm transition-all disabled:opacity-40">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                    </button>
+                    <button id="nextStepBtn" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-royal-600 text-white text-sm font-semibold shadow-sm transition-all">
+                        Langkah Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Step Highlight Card -->
+            <div class="reveal bg-navy-900 text-white rounded-3xl p-6 sm:p-8 mb-10 shadow-xl border border-navy-800 relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-64 h-64 bg-royal-600/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span id="activeStepBadge" class="px-3 py-1 rounded-lg bg-royal-600 text-white font-display font-bold text-xs">LANGKAH 1 DARI 11</span>
+                            <span id="activeStepActor" class="px-3 py-1 rounded-lg bg-navy-800 text-slate-300 text-xs font-medium border border-navy-700">Aktor: Siswa</span>
+                        </div>
+                        <h3 id="activeStepTitle" class="font-display font-bold text-xl sm:text-2xl text-white">Siswa Login ke Aplikasi</h3>
+                        <p id="activeStepDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed">Siswa masuk menggunakan NIS (contoh: 1001) dan password untuk mengakses dashboard layanan persuratan sekolah.</p>
+                    </div>
+                    <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-3">
+                        <div class="bg-navy-800/90 border border-navy-700 rounded-2xl p-4 w-full">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Status Sistem Saat Ini</p>
+                            <div class="flex items-center gap-2">
+                                <span id="activeStepStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="activeStepStatusText" class="text-sm font-semibold text-white">Sesi Siswa Terautentikasi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-6 pt-5 border-t border-navy-800">
+                    <div class="w-full bg-navy-800 h-2 rounded-full overflow-hidden">
+                        <div id="stepProgressBar" class="bg-gradient-to-r from-royal-500 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 9.09%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11 Steps Grid -->
+            <div id="stepsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+                <!-- Populated by JS for clean interactivity -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4 PERAN PENGGUNA ==================== -->
+    <section id="peran" class="py-20 bg-white border-y border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <span class="text-xs font-bold uppercase tracking-wider text-royal-600 bg-royal-50 px-3 py-1 rounded-full">Ekosistem Pengguna</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-navy-900 mt-3">4 Peran Terintegrasi dalam Satu Sistem</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-3">Setiap aktor memiliki tampilan dashboard dan kewenangan spesifik sesuai prosedur operasional sekolah.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                <!-- Role 1: Siswa -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-royal-500 hover:bg-white hover:shadow-lg transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-royal-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900">1. Siswa</h3>
+                        <p class="text-xs font-semibold text-royal-600 mb-3">Pemohon Surat</p>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Memilih jenis surat yang dibutuhkan</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Mengisi form & unggah syarat</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Melakukan revisi jika dikembalikan TU</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Mengunduh surat PDF yang selesai</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Role 2: Tata Usaha -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-amber-500 hover:bg-white hover:shadow-lg transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900">2. Tata Usaha (TU)</h3>
+                        <p class="text-xs font-semibold text-amber-600 mb-3">Verifikator Administrasi</p>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Memeriksa kelengkapan data & berkas</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Mengembalikan pengajuan jika belum lengkap</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Meneruskan berkas valid ke Kepsek</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Merekap arsip surat keluar</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Role 3: Kepala Sekolah -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-emerald-500 hover:bg-white hover:shadow-lg transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900">3. Kepala Sekolah</h3>
+                        <p class="text-xs font-semibold text-emerald-600 mb-3">Pejabat Pengesah</p>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Meninjau daftar pengajuan lolos TU</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Memberikan persetujuan (ACC) / tolak</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Memicu pembuatan nomor surat otomatis</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Mengesahkan penerbitan PDF</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Role 4: Admin -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-indigo-500 hover:bg-white hover:shadow-lg transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-navy-900">4. Administrator</h3>
+                        <p class="text-xs font-semibold text-indigo-600 mb-3">Pengelola Sistem</p>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Manajemen akun siswa, TU, & pejabat</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Mengatur master jenis & template surat</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Konfigurasi format penomoran otomatis</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span>Monitoring keseluruhan aktivitas sistem</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== AKUN DEMO INTERAKTIF (ONE-CLICK COPY) ==================== -->
+    <section id="akun-demo" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-navy-900 rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-navy-800 relative overflow-hidden reveal">
+                <!-- Decorative Glow -->
+                <div class="absolute -top-24 -right-24 w-80 h-80 bg-royal-600/25 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
+                        <div>
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-800 border border-navy-700 text-royal-400 text-xs font-semibold mb-3">
+                                <i class="fa-solid fa-key"></i> Kredensial Pengujian Lokal
+                            </span>
+                            <h2 class="font-display font-bold text-2xl sm:text-4xl text-white">Akun Demo Sistem E-Surat</h2>
+                            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">Klik pada username atau password di bawah ini untuk menyalin kredensial secara otomatis dan menguji alur masing-masing peran.</p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="openModal('formModal')" class="px-5 py-3 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-sm font-semibold shadow-lg shadow-royal-600/30 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Test Form Pengajuan</span>
+                            </button>
+                            <button onclick="openModal('pdfModal')" class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white border border-navy-700 text-sm font-semibold transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-rose-400"></i>
+                                <span>Contoh Hasil PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Demo Account Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- Card 1: Siswa -->
+                        <div class="bg-navy-800/80 backdrop-blur-sm border border-navy-700/80 hover:border-royal-500 rounded-2xl p-5 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 text-xs font-bold">PERAN SISWA</span>
+                                <i class="fa-solid fa-user-graduate text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Username / NIS</span>
+                                    <button onclick="copyCredential('1001', 'Username Siswa')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-white transition-colors">
+                                        <span>1001</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Password</span>
+                                    <button onclick="copyCredential('password', 'Password Siswa')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-slate-200 transition-colors">
+                                        <span>password</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: TU -->
+                        <div class="bg-navy-800/80 backdrop-blur-sm border border-navy-700/80 hover:border-amber-500 rounded-2xl p-5 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold">TATA USAHA (TU)</span>
+                                <i class="fa-solid fa-folder-open text-slate-400 group-hover:text-amber-400 transition-colors"></i>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Username</span>
+                                    <button onclick="copyCredential('tu', 'Username TU')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-white transition-colors">
+                                        <span>tu</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Password</span>
+                                    <button onclick="copyCredential('password', 'Password TU')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-slate-200 transition-colors">
+                                        <span>password</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Kepsek -->
+                        <div class="bg-navy-800/80 backdrop-blur-sm border border-navy-700/80 hover:border-emerald-500 rounded-2xl p-5 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold">KEPALA SEKOLAH</span>
+                                <i class="fa-solid fa-user-tie text-slate-400 group-hover:text-emerald-400 transition-colors"></i>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Username</span>
+                                    <button onclick="copyCredential('kepsek', 'Username Kepsek')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-white transition-colors">
+                                        <span>kepsek</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Password</span>
+                                    <button onclick="copyCredential('password', 'Password Kepsek')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-slate-200 transition-colors">
+                                        <span>password</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Admin -->
+                        <div class="bg-navy-800/80 backdrop-blur-sm border border-navy-700/80 hover:border-indigo-500 rounded-2xl p-5 transition-all group">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400 text-xs font-bold">ADMINISTRATOR</span>
+                                <i class="fa-solid fa-shield-halved text-slate-400 group-hover:text-indigo-400 transition-colors"></i>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Username</span>
+                                    <button onclick="copyCredential('admin', 'Username Admin')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-white transition-colors">
+                                        <span>admin</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block mb-1">Password</span>
+                                    <button onclick="copyCredential('password', 'Password Admin')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-navy-900/90 hover:bg-navy-950 border border-navy-700 text-sm font-mono text-slate-200 transition-colors">
+                                        <span>password</span>
+                                        <i class="fa-regular fa-copy text-slate-400 text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center text-sm">
+                    <img src="assets/img/LOGO.jpg" alt="" srcset="">
+                </div>
+                <span class="font-display font-bold text-navy-900">E-Surat SMK PGRI 2 PONOROGO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 text-center">
+                &copy; 2026 Sistem Informasi Pengajuan Surat Digital. Dibangun untuk Proyek Akhir Rekayasa Perangkat Lunak.
+            </p>
+            <div class="flex items-center gap-4 text-sm text-slate-500">
+                <a href="#fitur" class="hover:text-royal-600 transition-colors">Fitur</a>
+                <a href="#alur" class="hover:text-royal-600 transition-colors">Alur</a>
+                <a href="#akun-demo" class="hover:text-royal-600 transition-colors">Demo</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: SIMULASI FORM PENGAJUAN SURAT ==================== -->
+    <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.25s_ease-out]">
+            <!-- Modal Header -->
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-circle-plus text-royal-400"></i>
+                    <h3 class="font-display font-bold text-base">Simulasi Form Pengajuan Surat</h3>
+                </div>
+                <button onclick="closeModal('formModal')" class="text-slate-400 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="simulasiForm" class="p-6 space-y-4">
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 flex items-center gap-3 text-xs text-royal-700">
+                    <i class="fa-solid fa-circle-info text-base"></i>
+                    <span>Simulasi pengajuan atas nama <strong>Siswa (NIS: 1001)</strong>. Status awal akan otomatis menjadi <strong>Menunggu Verifikasi TU</strong>.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Surat</label>
+                    <select id="jenisSuratInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-royal-600 focus:border-transparent bg-white">
+                        <option value="Surat Izin Sakit" selected>Surat Izin Sakit</option>
+                        <option value="Surat Keterangan Aktif Sekolah">Surat Keterangan Aktif Sekolah</option>
+                        <option value="Surat Rekomendasi Beasiswa / Lomba">Surat Rekomendasi Beasiswa / Lomba</option>
+                        <option value="Surat Pengantar Praktik Kerja Lapangan (PKL)">Surat Pengantar Praktik Kerja Lapangan (PKL)</option>
+                        <option value="Surat Keterangan Kelakuan Baik">Surat Keterangan Kelakuan Baik</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Siswa</label>
+                        <input type="text" id="namaSiswaInput" value="Ahmad Fauzi" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-royal-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kelas / Jurusan</label>
+                        <input type="text" id="kelasSiswaInput" value="XII RPL 2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-royal-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Keperluan Pengajuan</label>
+                    <textarea id="keperluanInput" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-royal-600" placeholder="Tuliskan keperluan surat...">Dengan ini kami memohon izin tidak masuk sekolah selama 3 hari untuk pemulihan kesehatan.</textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Lampiran Persyaratan (Simulasi)</label>
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 text-xs text-slate-500">
+                        <i class="fa-solid fa-file-arrow-up text-royal-600 text-base mb-1 block"></i>
+                        <span>kartu_pelajar_1001.pdf (Terlampir • 420 KB)</span>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('formModal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-royal-600 hover:bg-royal-700 shadow-md transition-all">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Kirim ke TU
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: PRATINJAU SURAT RESMI ==================== -->
+    <style>
+        .letter-paper {
+            width: 210mm;
+            min-height: 297mm;
+            box-sizing: border-box;
+            padding: 13mm 20mm 15mm;
+            margin: 0 auto;
+            background: #fff;
+            color: #111827;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+            line-height: 1.28;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, .14);
+        }
+        .letter-topline {
+            display: flex;
+            justify-content: space-between;
+            font: 9pt Arial, sans-serif;
+            margin-bottom: 7mm;
+        }
+        .letter-head {
+            display: grid;
+            grid-template-columns: 25mm 1fr 25mm;
+            align-items: center;
+            text-align: center;
+            gap: 3mm;
+        }
+        .letter-emblem {
+            width: 21mm;
+            height: 25mm;
+            margin: auto;
+            border: 1.5px solid #334155;
+            border-radius: 45% 45% 48% 48%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1e3a5f;
+            font: bold 7pt Arial, sans-serif;
+            line-height: 1.1;
+            transform: perspective(30px) rotateY(-2deg);
+        }
+        .letter-emblem .emblem-mark { font-size: 18pt; margin: 1mm 0; }
+        .letter-head p { margin: 0; }
+        .letter-head .foundation { font-size: 11pt; font-weight: bold; text-transform: uppercase; }
+        .letter-head .province { font-size: 11pt; font-weight: bold; text-transform: uppercase; margin-top: 1mm; }
+        .letter-head .school-name { font-size: 19pt; font-weight: bold; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; }
+        .letter-head .accreditation { font-size: 10pt; font-weight: bold; text-transform: uppercase; }
+        .letter-head .school-address { font-size: 8.5pt; line-height: 1.2; margin-top: 1mm; }
+        .letter-head .school-contact { font-size: 8.5pt; line-height: 1.2; }
+        .letter-rule { border-top: 3px solid #111; border-bottom: 1px solid #111; height: 5px; margin: 4mm 0 5mm; }
+        .letter-date { text-align: right; margin: 0 0 5mm; }
+        .letter-meta { border-collapse: collapse; margin-bottom: 5mm; }
+        .letter-meta td { padding: 0 2mm 1mm 0; vertical-align: top; }
+        .letter-meta td:first-child { min-width: 24mm; }
+        .letter-recipient { margin-bottom: 4mm; }
+        .letter-body { text-align: justify; margin: 2mm 0; }
+        .letter-student { border-collapse: collapse; margin: 2mm 0 3mm 0; }
+        .letter-student td { padding: 0 2mm 1mm 0; vertical-align: top; }
+        .letter-student td:first-child { min-width: 32mm; }
+        .letter-signature { width: 48%; margin: 10mm 0 0 auto; text-align: center; min-height: 30mm; }
+        .letter-signature .principal-name { margin-top: 15mm; font-weight: bold; text-decoration: underline; }
+        .letter-copies { font-size: 10pt; margin-top: 4mm; }
+        @media (max-width: 700px) {
+            .letter-paper { width: 100%; min-height: auto; padding: 8mm 7mm; font-size: 10pt; }
+            .letter-head { grid-template-columns: 17mm 1fr 17mm; gap: 1mm; }
+            .letter-emblem { width: 15mm; height: 19mm; font-size: 5pt; }
+            .letter-emblem .emblem-mark { font-size: 13pt; }
+            .letter-head .foundation, .letter-head .province { font-size: 8pt; }
+            .letter-head .school-name { font-size: 13pt; }
+            .letter-head .accreditation { font-size: 8pt; }
+            .letter-head .school-address, .letter-head .school-contact { font-size: 6.5pt; }
+        }
+        @media print {
+            @page { size: A4; margin: 0; }
+            body * { visibility: hidden !important; }
+            #pdfModal, #pdfModal * { visibility: visible !important; }
+            #pdfModal { position: static !important; display: block !important; padding: 0 !important; background: white !important; }
+            #pdfModal > div { max-width: none !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
+            #pdfModal .letter-toolbar { display: none !important; }
+            #pdfModal .letter-scroll { padding: 0 !important; overflow: visible !important; }
+            .letter-paper { width: 210mm !important; min-height: 297mm !important; margin: 0 !important; box-shadow: none !important; }
+        }
+    </style>
+
+    <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-navy-950/75 backdrop-blur-sm">
+        <div class="bg-slate-100 rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-300 overflow-hidden flex flex-col max-h-[96vh]">
+            <div class="letter-toolbar bg-navy-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-pdf text-amber-400"></i>
+                    <span class="font-display font-bold text-sm">Pratinjau Surat Resmi — Kertas A4</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-print mr-1"></i> Cetak / Simpan PDF
+                    </button>
+                    <button onclick="closeModal('pdfModal')" class="text-slate-300 hover:text-white p-1 ml-1" aria-label="Tutup pratinjau">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="letter-scroll p-2 sm:p-6 overflow-y-auto">
+                <article class="letter-paper">
+                    <div class="letter-topline">
+                        <span id="pdfTimestamp">10/12/26, 11:23 AM</span>
+                        <span id="pdfTopNumber">421.3/004/SMK-PGRI2/XII/2026</span>
+                    </div>
+
+                    <header class="letter-head">
+                        <div class="letter-emblem" aria-label="Lambang sekolah">
+                          <img src="assets/img/LOGO.jpg" alt="" srcset="">
+                        </div>
+                        <div>
+                            <p class="foundation">Yayasan Pembina Lembaga Pendidikan Dasar dan Menengah</p>
+                            <p class="province">PGRI Provinsi Jawa Timur</p>
+                            <p class="school-name">SMK PGRI 2 PONOROGO</p>
+                            <p class="accreditation">Status Terakreditasi</p>
+                            <p class="school-address">NPSN: 20510106 &nbsp;|&nbsp; Jl. Soekarno-Hatta, Kertosari, Kec. Babadan, Kab. Ponorogo, Jawa Timur</p>
+                            <p class="school-contact">Telp. (0352) 461821 &nbsp;|&nbsp; Fax. (0352) 462569 &nbsp;|&nbsp; Email: smkpgri2ponorogo@yahoo.com</p>
+                            <p class="school-contact">Website: https://smkpgri2ponorogo.sch.id/</p>
+                        </div>
+                        <div></div>
+                    </header>
+                    <div class="letter-rule"></div>
+
+                    <p class="letter-date">Ponorogo, <span id="pdfTanggal">10 Desember 2026</span></p>
+
+                    <table class="letter-meta">
+                        <tr><td>Nomor</td><td>:</td><td id="pdfNomor">421.3/004/SMK-PGRI2/XII/2026</td></tr>
+                        <tr><td>Lampiran</td><td>:</td><td>-</td></tr>
+                        <tr><td>Perihal</td><td>:</td><td><strong id="pdfJudulSurat">Surat Izin Sakit</strong></td></tr>
+                    </table>
+
+                    <div class="letter-recipient">
+                        <p>Yth. Pimpinan / Pihak Terkait</p>
+                        <p>Di -</p>
+                        <p style="padding-left: 5mm;">Tempat</p>
+                    </div>
+
+                    <p><em>Assalamu'alaikum warahmatullahi wabarakatuh</em></p>
+                    <p class="letter-body" id="pdfPembuka">Dengan hormat, sehubungan dengan keperluan sakit, kami mengajukan permohonan izin tidak masuk sekolah bagi siswa kami:</p>
+
+                    <table class="letter-student">
+                        <tr><td>Nama</td><td>:</td><td id="pdfNamaSiswa">Ahmad Fauzi</td></tr>
+                        <tr><td>NIS</td><td>:</td><td>1001</td></tr>
+                        <tr><td>Kelas</td><td>:</td><td id="pdfKelasSiswa">XII RPL 2</td></tr>
+                        <tr><td>Program Keahlian</td><td>:</td><td>Rekayasa Perangkat Lunak</td></tr>
+                    </table>
+
+                    <p class="letter-body" id="pdfKeperluan">Dengan ini kami memohon izin tidak masuk sekolah selama 3 hari untuk pemulihan kesehatan.</p>
+                    <p class="letter-body">Demikian permohonan ini kami sampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+                    <p><em>Wassalamu'alaikum warahmatullahi wabarakatuh</em></p>
+
+                    <div class="letter-signature">
+                        <p>Kepala SMK PGRI 2 Ponorogo</p>
+                        <p class="principal-name">Drs. Budi Santoso, M.Pd</p>
+                    </div>
+
+                    <div class="letter-copies">
+                        <p>Tembusan Yth:</p>
+                        <p>1. Wali Kelas</p>
+                        <p>2. Arsip</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-navy-700 transition-all duration-300 toast-enter">
+        <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check text-sm"></i>
+        </div>
+        <span id="toastMessage" class="text-xs sm:text-sm font-medium">Berhasil disalin!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT INTERACTIVITY ==================== -->
+    <script>
+        // 1. Mobile Navigation Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. Scroll Reveal Observer
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 3. 11 Steps Interactive Workflow Data & Logic
+        const workflowSteps = [
+            {
+                step: 1,
+                actor: "Siswa",
+                title: "Siswa Login ke Aplikasi",
+                desc: "Siswa masuk menggunakan NIS (contoh: 1001) dan password untuk mengakses dashboard layanan persuratan sekolah.",
+                status: "Sesi Siswa Terautentikasi",
+                color: "bg-blue-500"
+            },
+            {
+                step: 2,
+                actor: "Siswa",
+                title: "Siswa Memilih Jenis Surat",
+                desc: "Siswa memilih kategori surat yang dibutuhkan dari daftar template resmi sekolah (Keterangan Aktif, Rekomendasi, PKL, dll).",
+                status: "Jenis Surat Dipilih",
+                color: "bg-blue-500"
+            },
+            {
+                step: 3,
+                actor: "Siswa",
+                title: "Mengisi Formulir & Unggah Persyaratan",
+                desc: "Siswa melengkapi data keperluan surat dan mengunggah berkas pendukung (seperti kartu pelajar atau surat pengantar).",
+                status: "Berkas & Form Siap Dikirim",
+                color: "bg-blue-500"
+            },
+            {
+                step: 4,
+                actor: "Sistem",
+                title: "Menyimpan Status Menunggu Verifikasi TU",
+                desc: "Sistem menyimpan permohonan ke database dan menetapkan status awal menjadi 'Menunggu Verifikasi TU'.",
+                status: "Menunggu Verifikasi TU",
+                color: "bg-amber-500"
+            },
+            {
+                step: 5,
+                actor: "Tata Usaha (TU)",
+                title: "TU Memeriksa Data dan Berkas",
+                desc: "Staf Tata Usaha membuka daftar pengajuan masuk untuk memvalidasi kebenaran data siswa dan kelengkapan lampiran.",
+                status: "Sedang Diperiksa Staf TU",
+                color: "bg-amber-500"
+            },
+            {
+                step: 6,
+                actor: "Tata Usaha (TU)",
+                title: "Jika Belum Lengkap: Dikembalikan ke Siswa",
+                desc: "Apabila persyaratan kurang sesuai, TU mengembalikan pengajuan disertai catatan revisi agar segera diperbaiki siswa.",
+                status: "Perlu Revisi Siswa (Kondisional)",
+                color: "bg-rose-500"
+            },
+            {
+                step: 7,
+                actor: "Tata Usaha (TU)",
+                title: "Jika Lengkap: Diteruskan ke Pejabat",
+                desc: "Jika seluruh data dan berkas dinyatakan lengkap, TU meneruskan permohonan ke meja digital Kepala Sekolah.",
+                status: "Menunggu Persetujuan Kepsek",
+                color: "bg-indigo-500"
+            },
+            {
+                step: 8,
+                actor: "Kepala Sekolah",
+                title: "Pejabat Memberikan Persetujuan / Penolakan",
+                desc: "Kepala Sekolah meninjau rincian surat dan memberikan keputusan ACC (Setujui) atau Tolak.",
+                status: "Disetujui Pejabat (ACC)",
+                color: "bg-emerald-500"
+            },
+            {
+                step: 9,
+                actor: "Sistem Otomatis",
+                title: "Sistem Membuat Nomor Surat Otomatis",
+                desc: "Setelah status disetujui, sistem langsung membangkitkan nomor surat resmi secara berurutan tanpa duplikasi.",
+                status: "Nomor Surat Terbit: 421.3/108/TU/2026",
+                color: "bg-emerald-500"
+            },
+            {
+                step: 10,
+                actor: "Sistem Otomatis",
+                title: "Sistem Menghasilkan Dokumen Surat PDF",
+                desc: "Data pemohon, nomor surat, tanggal, dan pengesahan pejabat digabungkan otomatis menjadi file dokumen PDF siap cetak.",
+                status: "File PDF Berhasil Dibuat",
+                color: "bg-emerald-500"
+            },
+            {
+                step: 11,
+                actor: "Siswa",
+                title: "Siswa Melihat Status & Mengunduh PDF",
+                desc: "Status pada dashboard siswa berubah menjadi Selesai, dan tombol unduh PDF aktif untuk menyimpan surat resmi.",
+                status: "Selesai • Siap Diunduh Siswa",
+                color: "bg-emerald-500"
+            }
+        ];
+
+        let currentStepIndex = 0;
+        const stepsGrid = document.getElementById('stepsGrid');
+
+        function renderSteps() {
+            stepsGrid.innerHTML = '';
+            workflowSteps.forEach((item, index) => {
+                const isActive = index === currentStepIndex;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => selectStep(index);
+                card.className = `text-left p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
+                    isActive 
+                    ? 'bg-white border-royal-600 ring-2 ring-royal-600/20 shadow-lg' 
+                    : 'bg-white/80 hover:bg-white border-slate-200/90 hover:border-slate-300'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-display font-bold ${
+                                isActive ? 'bg-royal-600 text-white' : 'bg-slate-100 text-navy-900'
+                            }">${item.step}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${item.actor}</span>
+                        </div>
+                        <h4 class="font-display font-bold text-sm text-navy-900 leading-snug mb-1">${item.title}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-2">${item.desc}</p>
+                    </div>
+                `;
+                stepsGrid.appendChild(card);
+            });
+
+            // Update Highlight Banner
+            const current = workflowSteps[currentStepIndex];
+            document.getElementById('activeStepBadge').textContent = `LANGKAH ${current.step} DARI 11`;
+            document.getElementById('activeStepActor').textContent = `Aktor: ${current.actor}`;
+            document.getElementById('activeStepTitle').textContent = current.title;
+            document.getElementById('activeStepDesc').textContent = current.desc;
+            document.getElementById('activeStepStatusText').textContent = current.status;
+            document.getElementById('activeStepStatusDot').className = `w-2.5 h-2.5 rounded-full animate-pulse ${current.color}`;
+            document.getElementById('stepProgressBar').style.width = `${((currentStepIndex + 1) / workflowSteps.length) * 100}%`;
+
+            document.getElementById('prevStepBtn').disabled = currentStepIndex === 0;
+            document.getElementById('nextStepBtn').innerHTML = currentStepIndex === workflowSteps.length - 1
+                ? 'Ulangi dari Awal <i class="fa-solid fa-rotate-right ml-1"></i>'
+                : 'Langkah Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>';
+        }
+
+        function selectStep(index) {
+            currentStepIndex = index;
+            renderSteps();
+        }
+
+        document.getElementById('prevStepBtn').addEventListener('click', () => {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderSteps();
+            }
+        });
+
+        document.getElementById('nextStepBtn').addEventListener('click', () => {
+            if (currentStepIndex < workflowSteps.length - 1) {
+                currentStepIndex++;
+            } else {
+                currentStepIndex = 0;
+            }
+            renderSteps();
+        });
+
+        // Initial render
+        renderSteps();
+
+        // 4. Copy Credential to Clipboard (Using execCommand fallback for iframe compatibility)
+        function copyCredential(text, label) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast(`${label} ("${text}") berhasil disalin!`);
+        }
+
+        // 5. Toast Notification Helper
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            requestAnimationFrame(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-active');
+            });
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-active');
+                toast.classList.add('toast-enter');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex');
+                }, 300);
+            }, 3000);
+        }
+
+        // 6. Modal Helpers & Interactive Simulation Form
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Close modals on backdrop click
+        ['formModal', 'pdfModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        // Handle Form Submission -> Update PDF Preview & Open it
+        document.getElementById('simulasiForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const jenis = document.getElementById('jenisSuratInput').value;
+            const nama = document.getElementById('namaSiswaInput').value;
+            const kelas = document.getElementById('kelasSiswaInput').value;
+            const keperluan = document.getElementById('keperluanInput').value;
+
+            document.getElementById('pdfJudulSurat').textContent = jenis;
+            document.getElementById('pdfNamaSiswa').textContent = nama;
+            document.getElementById('pdfKelasSiswa').textContent = kelas;
+            document.getElementById('pdfKeperluan').textContent = keperluan;
+            document.getElementById('pdfPembuka').textContent =
+                `Dengan hormat, sehubungan dengan keperluan ${jenis.toLowerCase()}, kami mengajukan permohonan kepada pihak sekolah untuk siswa kami:`;
+
+            closeModal('formModal');
+            showToast('Pengajuan tersimpan! Menampilkan simulasi hasil akhir PDF...');
+            setTimeout(() => {
+                openModal('pdfModal');
+            }, 600);
+        });
+    </script>
+</body>
+</html>
