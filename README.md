@@ -15,7 +15,7 @@ Aplikasi web untuk mengelola proses pengajuan surat menyurat secara digital—mu
 
 Gunakan kredensial berikut untuk menguji masing-masing peran pada aplikasi:
 
-| Peran | Username / ID | Password |
+| Peran | Username / NIS | Password |
 | :--- | :--- | :--- |
 | **Siswa** | `1001` | `password` |
 | **Tata Usaha (TU)** | `tu` | `password` |
