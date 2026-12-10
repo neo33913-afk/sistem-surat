@@ -41,7 +41,7 @@ Gunakan kredensial berikut untuk menguji masing-masing peran pada aplikasi:
 3. **Konfigurasi Koneksi Database**
    Sesuaikan nama database, *host*, *username*, dan *password* pada file konfigurasi koneksi aplikasi.
 4. **Jalankan di Browser**
-   Akses URL aplikasi melalui browser lokal, lalu masuk menggunakan salah satu **Akun Demo** di atas.
+   Akses URL aplikasi melalui browser lokal(http://localhost/sistem-surat/landingPages.html), lalu masuk menggunakan salah satu **Akun Demo** di atas.
 
 ## Alur Singkat Penggunaan
 
